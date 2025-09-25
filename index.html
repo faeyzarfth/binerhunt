@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Game Kode Biner - Aktivitas Outdoor</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        body {
+            box-sizing: border-box;
+            font-family: 'Inter', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(135deg, #e8f2e7 0%, #74b2ff 100%);
+            min-height: 100vh;
+            color: white; /* Default text color */
+        }
+        
+        /* --- PALET WARNA BARU --- */
+        
+        .card {
+            background: rgba(28, 61, 90, 0.45); /* Latar kartu lebih gelap untuk kontras */
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 20px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+        }
+        
+        .btn {
+            border: none;
+            color: white;
+            font-weight: 600;
+            padding: 14px 28px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            font-size: 16px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            text-decoration: none;
+            justify-content: center;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+        }
+        
+        .btn-primary { background: linear-gradient(135deg, #4a69bd 0%, #1e3799 100%); }
+        .btn-success { background: linear-gradient(135deg, #1dd1a1 0%, #00b894 100%); }
+        .btn-warning { background: linear-gradient(135deg, #feca57 0%, #ff9f43 100%); }
+        .btn-danger { background: linear-gradient(135deg, #ff6b6b 0%, #ee5253 100%); }
+        .btn-secondary { background: linear-gradient(135deg, #576574 0%, #222f3e 100%); }
+        
+        .input-field {
+            background: rgba(0, 0, 0, 0.25); /* Latar input lebih gelap */
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 12px;
+            padding: 16px;
+            color: white;
+            font-size: 16px;
+            width: 100%;
+            box-sizing: border-box;
+            transition: all 0.3s ease;
+        }
+        
+        .input-field:focus {
+            outline: none;
+            border-color: rgba(255, 255, 255, 0.6);
+            box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.1);
+        }
+        
+        .input-field::placeholder { color: rgba(255, 255, 255, 0.6); }
+        
+        .binary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+            gap: 16px;
+        }
+        
+        .result-success, .result-error, .result-info {
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 20px;
+        }
+
+        .result-success { background: rgba(29, 209, 161, 0.3); border: 1px solid rgba(29, 209, 161, 0.5); }
+        .result-error { background: rgba(238, 82, 83, 0.3); border: 1px solid rgba(238, 82, 83, 0.5); }
+        .result-info { background: rgba(74, 105, 189, 0.3); border: 1px solid rgba(74, 105, 189, 0.5); }
+
+        .result-title {
+            font-weight: bold;
+            color: white;
+            margin-bottom: 12px;
+            font-size: 20px;
+        }
+        .result-body {
+            font-size: 32px;
+            font-weight: bold;
+            color: white;
+            text-align: center;
+            padding: 16px 0;
+        }
+        .result-code {
+            font-family: 'Courier New', monospace;
+            color: white;
+            font-size: 18px;
+            word-break: break-all;
+        }
+
+        /* --- Sisa CSS --- */
+        
+        .container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+        
+        @media (max-width: 768px) {
+            .grid-2, .grid-3 { grid-template-columns: 1fr; }
+            .container { padding: 16px; }
+        }
+        
+        .hidden { display: none !important; }
+        .text-center { text-align: center; }
+        .mb-4 { margin-bottom: 16px; }
+        .mb-6 { margin-bottom: 24px; }
+        .mb-8 { margin-bottom: 32px; }
+        .mt-4 { margin-top: 16px; }
+        .mt-6 { margin-top: 24px; }
+        .space-y-4 > * + * { margin-top: 16px; }
+        .space-y-6 > * + * { margin-top: 24px; }
+        .space-y-8 > * + * { margin-top: 32px; }
+        
+        .admin-code-card {
+            background: rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+        }
+        
+        .login-container { display: flex; align-items: center; justify-content: center; min-height: 100vh; padding: 20px; }
+        .login-card { width: 100%; max-width: 400px; }
+    </style>
+</head>
+<body>
+    <div id="loginScreen" class="login-container">
+        <div class="card login-card">
+            <div class="text-center mb-8" style="padding: 40px;">
+                <h1 class="text-4xl font-bold mb-4">🔍 Game Kode Biner</h1>
+                <p class="opacity-80 text-lg mb-8">Pilih mode untuk melanjutkan</p>
+                
+                <div class="space-y-4">
+                    <button onclick="showUserApp()" class="btn btn-success" style="width: 100%; padding: 20px;">
+                        👤 Mode Pemain
+                    </button>
+                    <button onclick="showAdminLogin()" class="btn btn-warning" style="width: 100%; padding: 20px;">
+                        ⚙️ Panel Admin
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="adminLogin" class="login-container hidden">
+        <div class="card login-card">
+            <div style="padding: 40px;">
+                <div class="text-center mb-8">
+                    <h2 class="text-3xl font-bold mb-4">🔐 Login Admin</h2>
+                    <p class="opacity-80">Masukkan password untuk mengakses panel admin</p>
+                </div>
+                
+                <div class="space-y-6">
+                    <div>
+                        <label class="block font-semibold mb-3">Password:</label>
+                        <input type="password" id="adminPassword" placeholder="Masukkan password admin" class="input-field" onkeypress="if(event.key==='Enter') loginAdmin()">
+                    </div>
+                    
+                    <div class="grid-2">
+                        <button onclick="showLoginScreen()" class="btn btn-secondary">← Kembali</button>
+                        <button onclick="loginAdmin()" class="btn btn-primary">🔓 Login</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <nav id="userNav" class="card hidden" style="margin: 20px; border-radius: 16px;">
+        <div class="container">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px;">
+                <h1 class="text-3xl font-bold" style="display: flex; align-items: center; gap: 12px;">🔍 <span>Game Kode Biner</span></h1>
+                <button onclick="showLoginScreen()" class="btn btn-secondary">🏠 Menu Utama</button>
+            </div>
+        </div>
+    </nav>
+
+    <nav id="adminNav" class="card hidden" style="margin: 20px; border-radius: 16px;">
+        <div class="container">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px;">
+                <h1 class="text-3xl font-bold" style="display: flex; align-items: center; gap: 12px;">⚙️ <span>Panel Admin</span></h1>
+                <button onclick="logoutAdmin()" class="btn btn-danger">🚪 Logout</button>
+            </div>
+        </div>
+    </nav>
+
+    <div id="userMode" class="container hidden">
+        <div class="card mb-6" style="padding: 40px;">
+            <div class="text-center mb-8">
+                <h2 class="text-4xl font-bold mb-4">🎯 Validator Kode Biner</h2>
+                <p class="opacity-80 text-xl">Masukkan kode biner yang kamu temukan untuk memvalidasi jawaban!</p>
+            </div>
+
+            <div class="space-y-8">
+                <div>
+                    <label class="block font-semibold mb-4 text-xl">Masukkan Kode Biner:</label>
+                    <textarea id="binaryInput" placeholder="Contoh: 00001 00010 00011" class="input-field" style="font-family: 'Courier New', monospace; font-size: 18px; resize: vertical;" rows="5"></textarea>
+                    <p class="opacity-70 text-base mt-3">💡 Pisahkan setiap kode biner 5-digit dengan spasi</p>
+                </div>
+
+                <button onclick="validateBinary()" class="btn btn-success" style="width: 100%; padding: 20px; font-size: 20px;">🔍 Validasi Kode Biner</button>
+
+                <div id="result" class="hidden">
+                    <div class="card" style="padding: 30px;">
+                        <h3 class="text-2xl font-bold mb-6 text-center">📋 Hasil Validasi</h3>
+                        <div id="resultContent"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="adminMode" class="container hidden">
+        <div class="card mb-6" style="padding: 40px;">
+            <div class="text-center mb-8">
+                <h2 class="text-4xl font-bold mb-4">⚙️ Panel Admin</h2>
+                <p class="opacity-80 text-xl">Generate kode biner 5-digit untuk game dan export ke PDF</p>
+            </div>
+
+            <div class="space-y-8">
+                <div>
+                    <label class="block font-semibold mb-4 text-xl">Masukkan Kata/Kalimat:</label>
+                    <input type="text" id="wordInput" placeholder="Contoh: BUKU MEJA KOMPUTER" class="input-field" style="font-size: 18px;">
+                    <p class="opacity-70 text-base mt-3">💡 Hanya huruf A-Z yang akan dikonversi (spasi akan diabaikan)</p>
+                </div>
+
+                <div class="grid-3">
+                    <button onclick="generateBinary()" class="btn btn-primary" style="padding: 20px; font-size: 18px;">🔄 Generate Kode</button>
+                    <button onclick="exportToPDF()" id="exportBtn" class="btn btn-warning" style="padding: 20px; font-size: 18px;" disabled>📄 Export PDF</button>
+                    <button onclick="printCodes()" id="printBtn" class="btn btn-secondary" style="padding: 20px; font-size: 18px;" disabled>🖨️ Print Langsung</button>
+                </div>
+
+                <div id="generatedResult" class="hidden">
+                    <div class="card" style="padding: 30px;">
+                        <h3 class="text-2xl font-bold mb-6 text-center">📋 Kode Biner yang Dihasilkan</h3>
+                        <div id="generatedContent" class="space-y-6"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const binaryMap = {
+            'A': '00001', 'B': '00010', 'C': '00011', 'D': '00100', 'E': '00101',
+            'F': '00110', 'G': '00111', 'H': '01000', 'I': '01001', 'J': '01010',
+            'K': '01011', 'L': '01100', 'M': '01101', 'N': '01110', 'O': '01111',
+            'P': '10000', 'Q': '10001', 'R': '10010', 'S': '10011', 'T': '10100',
+            'U': '10101', 'V': '10110', 'W': '10111', 'X': '11000', 'Y': '11001',
+            'Z': '11010'
+        };
+
+        const reverseBinaryMap = {};
+        Object.keys(binaryMap).forEach(key => { reverseBinaryMap[binaryMap[key]] = key; });
+
+        let currentWord = '', displayWord = '', currentBinaryCodes = [];
+        const ADMIN_PASSWORD = 'admin123';
+
+        function showLoginScreen() { hideAllScreens(); document.getElementById('loginScreen').classList.remove('hidden'); }
+        function showAdminLogin() { hideAllScreens(); document.getElementById('adminLogin').classList.remove('hidden'); document.getElementById('adminPassword').focus(); }
+        function showUserApp() { hideAllScreens(); document.getElementById('userNav').classList.remove('hidden'); document.getElementById('userMode').classList.remove('hidden'); }
+        function showAdminApp() { hideAllScreens(); document.getElementById('adminNav').classList.remove('hidden'); document.getElementById('adminMode').classList.remove('hidden'); }
+        function hideAllScreens() { ['loginScreen', 'adminLogin', 'userNav', 'userMode', 'adminNav', 'adminMode'].forEach(id => document.getElementById(id).classList.add('hidden')); }
+        
+        function loginAdmin() {
+            const password = document.getElementById('adminPassword').value.trim();
+            if (password === ADMIN_PASSWORD) {
+                showAdminApp();
+                document.getElementById('adminPassword').value = '';
+            } else {
+                alert('Password salah! Silakan coba lagi.\nPassword yang benar: admin123');
+                document.getElementById('adminPassword').focus();
+            }
+        }
+
+        function logoutAdmin() {
+            currentWord = ''; displayWord = ''; currentBinaryCodes = [];
+            document.getElementById('wordInput').value = '';
+            document.getElementById('generatedResult').classList.add('hidden');
+            document.getElementById('exportBtn').disabled = true;
+            document.getElementById('printBtn').disabled = true;
+            showLoginScreen();
+        }
+
+        function validateBinary() {
+            const input = document.getElementById('binaryInput').value.trim();
+            const resultDiv = document.getElementById('result');
+            const resultContent = document.getElementById('resultContent');
+            resultDiv.classList.add('hidden');
+            if (!input) { alert('Silakan masukkan kode biner terlebih dahulu!'); return; }
+            const binaryCodes = input.split(/\s+/).filter(code => code.length > 0);
+            let decodedLetters = [], validCodes = [], invalidCodes = [];
+            binaryCodes.forEach(code => {
+                if (reverseBinaryMap[code]) {
+                    decodedLetters.push(reverseBinaryMap[code]);
+                    validCodes.push(code);
+                } else { invalidCodes.push(code); }
+            });
+            let resultHTML = '';
+            const decodedWord = decodedLetters.join('');
+            if (validCodes.length === 0 && invalidCodes.length === 0) { return; }
+            if (decodedWord) {
+                resultHTML += `<div class="result-success"><h4 class="result-title">✅ Huruf yang Berhasil Didekode:</h4><div class="result-body">${decodedWord}</div></div>`;
+            }
+            if (invalidCodes.length > 0) {
+                resultHTML += `<div class="result-error"><h4 class="result-title">❌ Kode Biner Tidak Valid (${invalidCodes.length}):</h4><div class="result-code">${invalidCodes.join(' ')}</div></div>`;
+            }
+            if (validCodes.length > 0) {
+                resultHTML += `<div class="result-info"><h4 class="result-title">📋 Rincian Kode Biner Valid (${validCodes.length}):</h4><div class="result-code">${validCodes.join(' ')}</div></div>`;
+            }
+            if (resultHTML === '') {
+                resultHTML = `<div class="result-info"><h4 class="result-title">Tidak ada kode biner yang dikenali.</h4></div>`;
+            }
+            resultContent.innerHTML = resultHTML;
+            resultDiv.classList.remove('hidden');
+        }
+        
+        function generateBinary() {
+            const wordInput = document.getElementById('wordInput').value.trim();
+            if (!wordInput) { alert('Silakan masukkan kata terlebih dahulu!'); return; }
+            displayWord = wordInput.toUpperCase();
+            const filteredWordForProcessing = displayWord.replace(/[^A-Z]/g, '');
+            if (!filteredWordForProcessing) { alert('Input harus mengandung huruf A-Z!'); return; }
+            currentWord = filteredWordForProcessing;
+            currentBinaryCodes = [];
+            let resultHTML = `<div class="result-info" style="background:transparent; border:none; padding:0;"><h4 style="text-align:center;">📝 Kata: ${displayWord} (${currentWord.length} huruf)</h4></div><div class="binary-grid">`;
+            for (let i = 0; i < currentWord.length; i++) {
+                const char = currentWord[i];
+                const binary = binaryMap[char];
+                currentBinaryCodes.push(binary);
+                resultHTML += `<div class="admin-code-card"><div style="font-family: 'Courier New', monospace; font-size: 18px;">${binary}</div></div>`;
+            }
+            resultHTML += '</div>';
+            document.getElementById('generatedContent').innerHTML = resultHTML;
+            document.getElementById('generatedResult').classList.remove('hidden');
+            document.getElementById('exportBtn').disabled = false;
+            document.getElementById('printBtn').disabled = false;
+        }
+        
+        function printCodes() {
+            if (!currentWord || currentBinaryCodes.length === 0) { alert('Silakan generate kode biner terlebih dahulu!'); return; }
+            const printContent = `
+                <html><head><title>Kode Biner - ${displayWord}</title><style>
+                body{font-family:Arial,sans-serif;margin:20px;background:white;color:black}
+                .page{page-break-after:always}.page:last-child{page-break-after:auto}
+                .header,.worksheet-header{text-align:center;margin-bottom:20px}
+                .voucher-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+                .voucher-box{border:1px dashed black;padding:10px 4px;text-align:center;page-break-inside:avoid;min-height:25px;display:flex;align-items:center;justify-content:center}
+                .binary-code{font-family:'Courier New',monospace;font-weight:bold;font-size:12px;word-break:break-all}
+                .student-info{display:flex;justify-content:space-between;margin-bottom:25px;font-size:14px}
+                .decode-table{width:100%;border-collapse:collapse;margin-top:15px}
+                .decode-table th,.decode-table td{border:1px solid #333;padding:10px;text-align:left;font-size:14px}
+                .decode-table th{background-color:#e9ecef;color:#212529;font-weight:bold}
+                .decode-table tbody tr:nth-child(even){background-color:#f8f9fa}
+                .decode-table td:last-child{width:100px;text-align:center;font-weight:bold;font-size:18px}
+                .answer-key{margin-top:30px;font-size:12px;border-top:2px solid black;padding-top:15px}
+                .instructions{margin-top:20px;font-size:12px}
+                </style></head><body>
+                <div class="page"><div class="header"><h1>Game Kode Biner - Potongan Voucher</h1><h2>Kata Rahasia: ${displayWord}</h2></div><div class="voucher-grid">
+                ${currentBinaryCodes.map(code => `<div class="voucher-box"><div class="binary-code">${code}</div></div>`).join('')}
+                </div><div class="instructions"><h3>Instruksi Permainan:</h3><ol><li>Potong setiap voucher kode biner.</li><li>Sebar semua voucher di area permainan.</li><li>Gunakan lembar kerja untuk mencatat dan memecahkan kode rahasia!</li></ol></div></div>
+                <div class="page"><div class="worksheet-header"><h1>LEMBAR KERJA - PEMECAH KODE BINER</h1></div>
+                <div class="student-info"><div>Nama: _________________</div><div>Kelas: _________________</div></div>
+                <p><b>Misi:</b> Temukan semua voucher kode biner, lalu catat dan pecahkan artinya pada tabel di bawah ini untuk menemukan pesan rahasianya!</p>
+                <table class="decode-table"><thead><tr><th>Kode Biner yang Ditemukan</th><th>Huruf Hasilnya</th></tr></thead><tbody>
+                ${Array(15).fill('<tr><td style="height:30px;font-family:\'Courier New\',monospace;"></td><td></td></tr>').join('')}
+                </tbody></table>
+                <div class="answer-key"><h3>Kunci Jawaban (Guru):</h3>
+                <p><b>Kata Rahasia: ${displayWord}</b> (${currentWord})</p>
+                <p><b>Kode Biner:</b> ${currentBinaryCodes.join(' ')}</p></div></div></body></html>`;
+            const printWindow = window.open('', '_blank');
+            printWindow.document.write(printContent);
+            printWindow.document.close();
+            printWindow.focus();
+            printWindow.print();
+        }
+
+        function exportToPDF() {
+            if (!currentWord || currentBinaryCodes.length === 0) { alert('Silakan generate kode biner terlebih dahulu!'); return; }
+            try {
+                const { jsPDF } = window.jspdf;
+                const doc = new jsPDF('p', 'mm', 'a4');
+                doc.setFontSize(18).text('Game Kode Biner - Voucher', 105, 20, { align: 'center' });
+                doc.setFontSize(12).text(`Kata Rahasia: ${displayWord}`, 105, 30, { align: 'center' });
+                let x=15, y=45; const cols=7, voucherWidth=24, voucherHeight=18, hMargin=1.5, vMargin=4;
+                doc.setFont('courier','bold').setFontSize(12);
+                currentBinaryCodes.forEach((code,i)=>{const col=i%cols;const row=Math.floor(i/cols);const currentX=x+(col*(voucherWidth+hMargin));const currentY=y+(row*(voucherHeight+vMargin));doc.setLineDashPattern([1,1],0).rect(currentX,currentY,voucherWidth,voucherHeight).setLineDashPattern([],0);doc.text(code,currentX+voucherWidth/2,currentY+voucherHeight/2+3,{align:'center'})});
+                
+                doc.setFont('helvetica','normal'); doc.addPage();
+                doc.setFontSize(18).text('LEMBAR KERJA - PEMECAH KODE BINER', 105, 20, { align: 'center' });
+                doc.setFontSize(12); doc.text('Nama: ________________________', 20, 35); doc.text('Kelas: ________________________', 120, 35);
+                let currentY=45;
+                doc.setFontSize(11).setFont('helvetica','normal').text('Misi: Temukan semua voucher, lalu catat dan pecahkan artinya pada tabel di bawah ini!', 20, currentY, { maxWidth: 170 });
+                doc.autoTable({
+                    startY: currentY + 10,
+                    head: [['Kode Biner yang Ditemukan', 'Huruf Hasilnya']],
+                    body: Array(15).fill(['', '']),
+                    theme: 'grid',
+                    headStyles: { fillColor: [44, 62, 80], textColor: 255, fontStyle: 'bold' },
+                    alternateRowStyles: { fillColor: [236, 240, 241] },
+                    styles: { cellPadding: 3, fontSize: 12 },
+                    bodyStyles: { minCellHeight: 12 },
+                    columnStyles: { 1: { halign: 'center', fontStyle: 'bold', fontSize: 16 } }
+                });
+                currentY = doc.autoTable.previous.finalY + 15;
+                doc.setFontSize(10).setFont('helvetica', 'bold').text('Kunci Jawaban (Guru):', 20, currentY);
+                doc.text(`Kata Rahasia: ${displayWord}`, 20, currentY + 6);
+                doc.setFont('courier', 'bold').text(`${currentWord} = ${currentBinaryCodes.join(' ')}`, 20, currentY + 12);
+                doc.save(`worksheet-biner-${displayWord.toLowerCase().replace(/\s/g,'-')}.pdf`);
+            } catch(error){console.error('Error creating PDF:',error);alert('Gagal membuat PDF. Pastikan library jsPDF & autoTable sudah termuat.')}
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            showLoginScreen();
+            if (!document.querySelector('script[src*="jspdf.plugin.autotable"]')) {
+                const script = document.createElement('script');
+                script.src = 'https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.23/jspdf.plugin.autotable.min.js';
+                document.head.appendChild(script);
+            }
+        });
+    </script>
+</body>
+</html>
